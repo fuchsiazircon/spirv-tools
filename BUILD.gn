@@ -1,0 +1,225 @@
+# Copyright 2017 The Fuchsia Authors
+#
+# Permission is hereby granted, free of charge, to any person obtaining a
+# copy of this software and associated documentation files (the "Software"),
+# to deal in the Software without restriction, including without limitation
+# the rights to use, copy, modify, merge, publish, distribute, sublicense,
+# and/or sell copies of the Software, and to permit persons to whom the
+# Software is furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice (including the next
+# paragraph) shall be included in all copies or substantial portions of the
+# Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+# FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+# IN THE SOFTWARE.
+
+import("//magma/gnbuild/magma.gni")
+
+action("generate_include_files") {
+  script = "generate_include_files.sh"
+  args = [
+    rebase_path(target_gen_dir, root_build_dir),
+    rebase_path("//buildtools/cmake/bin/cmake", target_gen_dir),
+  ]
+
+  sources = [
+    ".",
+  ]
+  outputs = [
+    "$target_gen_dir/generated/spirv_target_env.h",
+    "$target_gen_dir/generated/include/unique_objects_wrappers.h",
+    "$target_gen_dir/generated/include/vk_enum_string_helper.h",
+    "$target_gen_dir/generated/include/vk_safe_struct.h",
+    "$target_gen_dir/generated/include/vk_struct_size_helper.h",
+    "$target_gen_dir/generated/include/thread_check.h",
+    "$target_gen_dir/generated/include/vk_dispatch_table_helper.h",
+    "$target_gen_dir/generated/include/vk_safe_struct.cpp",
+    "$target_gen_dir/generated/include/vk_struct_size_helper.c",
+  ]
+}
+
+config("include_config") {
+  include_dirs = [
+    "external/spirv-headers/include",
+    "include",
+    "source",
+    ".",
+    target_gen_dir,
+  ]
+}
+
+group("spirv-deps") {
+  public_configs = [ ":include_config" ]
+  deps = [
+    ":generate_include_files",
+  ]
+}
+
+static_library("spirv-tools") {
+  deps = [
+    ":SPIRV-Tools_src($magma_shared_toolchain)",
+  ]
+}
+
+source_set("SPIRV-Tools_src") {
+  deps = [
+    ":spirv-deps",
+  ]
+  sources = [
+    "source/assembly_grammar.cpp",
+    "source/binary.cpp",
+    "source/diagnostic.cpp",
+    "source/disassemble.cpp",
+    "source/ext_inst.cpp",
+    "source/libspirv.cpp",
+    "source/message.cpp",
+    "source/name_mapper.cpp",
+    "source/opcode.cpp",
+    "source/operand.cpp",
+    "source/parsed_operand.cpp",
+    "source/print.cpp",
+    "source/software_version.cpp",
+    "source/spirv_endian.cpp",
+    "source/spirv_target_env.cpp",
+    "source/table.cpp",
+    "source/text.cpp",
+    "source/text_handler.cpp",
+    "source/util/parse_number.cpp",
+    "source/val/basic_block.cpp",
+    "source/val/construct.cpp",
+    "source/val/function.cpp",
+    "source/val/instruction.cpp",
+    "source/val/validation_state.cpp",
+    "source/validate.cpp",
+    "source/validate_cfg.cpp",
+    "source/validate_datarules.cpp",
+    "source/validate_id.cpp",
+    "source/validate_instruction.cpp",
+    "source/validate_layout.cpp",
+  ]
+}
+
+static_library("SPIRV-Tools-opt") {
+  deps = [
+    ":SPIRV-Tools-opt_src($magma_shared_toolchain)",
+  ]
+}
+
+source_set("SPIRV-Tools-opt_src") {
+  deps = [
+    ":spirv-deps",
+  ]
+  sources = [
+    "source/opt/build_module.cpp",
+    "source/opt/def_use_manager.cpp",
+    "source/opt/eliminate_dead_constant_pass.cpp",
+    "source/opt/fold_spec_constant_op_and_composite_pass.cpp",
+    "source/opt/freeze_spec_constant_value_pass.cpp",
+    "source/opt/function.cpp",
+    "source/opt/instruction.cpp",
+    "source/opt/ir_loader.cpp",
+    "source/opt/module.cpp",
+    "source/opt/optimizer.cpp",
+    "source/opt/pass_manager.cpp",
+    "source/opt/set_spec_constant_default_value_pass.cpp",
+    "source/opt/strip_debug_info_pass.cpp",
+    "source/opt/type_manager.cpp",
+    "source/opt/types.cpp",
+    "source/opt/unify_const_pass.cpp",
+  ]
+}
+
+executable("spirv-opt") {
+  deps = [
+    ":spirv-opt_src($magma_shared_toolchain)",
+  ]
+}
+
+source_set("spirv-opt_src") {
+  deps = [
+    ":spirv-deps",
+  ]
+  sources = [
+    "tools/opt/opt.cpp",
+  ]
+}
+
+executable("spirv-dis") {
+  deps = [
+    ":spirv-dis_src($magma_shared_toolchain)",
+  ]
+}
+
+source_set("spirv-dis_src") {
+  deps = [
+    ":spirv-deps",
+  ]
+  sources = [
+    "tools/dis/dis.cpp",
+  ]
+}
+
+executable("spirv-cfg") {
+  deps = [
+    ":spirv-cfg_src($magma_shared_toolchain)",
+  ]
+}
+
+source_set("spirv-cfg_src") {
+  deps = [
+    ":spirv-deps",
+  ]
+  sources = [
+    "tools/cfg/bin_to_dot.cpp",
+    "tools/cfg/cfg.cpp",
+  ]
+}
+
+executable("spirv-val") {
+  deps = [
+    ":spirv-val_src($magma_shared_toolchain)",
+  ]
+}
+
+source_set("spirv-val_src") {
+  deps = [
+    ":spirv-deps",
+  ]
+  sources = [
+    "tools/val/val.cpp",
+  ]
+}
+
+executable("spirv-as") {
+  deps = [
+    ":spirv-as_src($magma_shared_toolchain)",
+  ]
+}
+
+source_set("spirv-as_src") {
+  deps = [
+    ":spirv-deps",
+  ]
+  sources = [
+    "tools/as/as.cpp",
+  ]
+}
+
+executable("spirv-tools-cpp-example") {
+  deps = [
+    ":spirv-tools-cpp-example_src($magma_shared_toolchain)",
+  ]
+}
+
+source_set("spirv-tools-cpp-example_src") {
+  include_dirs = [ "include" ]
+  sources = [
+    "examples/cpp-interface/main.cpp",
+  ]
+}
