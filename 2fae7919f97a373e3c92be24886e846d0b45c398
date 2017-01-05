@@ -16,6 +16,24 @@
       "revId": "2fae7919f97a373e3c92be24886e846d0b45c398",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "b7b632e5_f1633cc3",
+        "filename": "BUILD.gn",
+        "patchSetId": 9
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 5350
+      },
+      "writtenOn": "2017-01-05T06:43:48Z",
+      "side": 1,
+      "message": "oops, good catch. replaced it with CHANGES which is the file that update_build_version.py is looking at, so that if CHANGES is modified this target will get re-built.",
+      "parentUuid": "b7b632e5_114fd0dc",
+      "revId": "2fae7919f97a373e3c92be24886e846d0b45c398",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
     }
   ]
 }
