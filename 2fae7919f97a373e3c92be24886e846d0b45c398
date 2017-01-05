@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "b7b632e5_114fd0dc",
+        "filename": "BUILD.gn",
+        "patchSetId": 9
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 5050
+      },
+      "writtenOn": "2017-01-05T05:26:01Z",
+      "side": 1,
+      "message": "What is this supposed to represent?",
+      "revId": "2fae7919f97a373e3c92be24886e846d0b45c398",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    }
+  ]
+}
