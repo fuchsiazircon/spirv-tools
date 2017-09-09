@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "b97048fc_eaa7ea8b",
+        "filename": "BUILD.gn",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 5235
+      },
+      "writtenOn": "2017-09-09T08:54:17Z",
+      "side": 1,
+      "message": "Is there an actual plan to fix the upstream?\nIf so, can this get a TODO comment pointing to the bug (ours or upstream)?\n\nMaybe use visibility \u003d \":*\" here.",
+      "range": {
+        "startLine": 24,
+        "startChar": 21,
+        "endLine": 24,
+        "endChar": 28
+      },
+      "revId": "37040a5f266c9f5ba844d677833b3104a4c19e41",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    }
+  ]
+}
