@@ -22,6 +22,30 @@
       "revId": "37040a5f266c9f5ba844d677833b3104a4c19e41",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "39c1a49a_e38c1913",
+        "filename": "BUILD.gn",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 5050
+      },
+      "writtenOn": "2017-09-09T09:08:52Z",
+      "side": 1,
+      "message": "I think that would be ideal, but we haven\u0027t sync\u0027ed any of the SPIRV repositories for a year now, so that needs to happen first.",
+      "parentUuid": "b97048fc_eaa7ea8b",
+      "range": {
+        "startLine": 24,
+        "startChar": 21,
+        "endLine": 24,
+        "endChar": 28
+      },
+      "revId": "37040a5f266c9f5ba844d677833b3104a4c19e41",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
     }
   ]
 }
