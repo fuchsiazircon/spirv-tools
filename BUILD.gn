@@ -21,9 +21,7 @@
 
 config("spirv_warnings") {
   visibility = [ ":*" ]
-  cflags_cc = [
-    "-Wno-delete-non-virtual-dtor",
-  ]
+  cflags_cc = [ "-Wno-delete-non-virtual-dtor" ]
 }
 
 group("generate_include_files") {
@@ -198,8 +196,8 @@ static_library("spirv-tools") {
 static_library("spirv-tools-opt") {
   configs += [ ":spirv_warnings" ]
   deps = [
-    ":spirv-tools",
     ":spirv-deps",
+    ":spirv-tools",
   ]
   sources = [
     "source/opt/build_module.cpp",
@@ -223,9 +221,9 @@ static_library("spirv-tools-opt") {
 
 executable("spirv-opt") {
   deps = [
-    ":spirv-tools-opt",
     ":spirv-deps",
     ":spirv-tools",
+    ":spirv-tools-opt",
   ]
   sources = [
     "tools/opt/opt.cpp",
@@ -234,8 +232,8 @@ executable("spirv-opt") {
 
 executable("spirv-dis") {
   deps = [
-    ":spirv-tools",
     ":spirv-deps",
+    ":spirv-tools",
   ]
   sources = [
     "tools/dis/dis.cpp",
@@ -244,8 +242,8 @@ executable("spirv-dis") {
 
 executable("spirv-cfg") {
   deps = [
-    ":spirv-tools",
     ":spirv-deps",
+    ":spirv-tools",
   ]
   sources = [
     "tools/cfg/bin_to_dot.cpp",
@@ -255,8 +253,8 @@ executable("spirv-cfg") {
 
 executable("spirv-val") {
   deps = [
-    ":spirv-tools",
     ":spirv-deps",
+    ":spirv-tools",
   ]
   sources = [
     "tools/val/val.cpp",
@@ -265,8 +263,8 @@ executable("spirv-val") {
 
 executable("spirv-as") {
   deps = [
-    ":spirv-tools",
     ":spirv-deps",
+    ":spirv-tools",
   ]
   sources = [
     "tools/as/as.cpp",
