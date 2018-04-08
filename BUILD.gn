@@ -31,8 +31,11 @@ group("generate_include_files") {
     ":build_version_include_file",
     ":core_and_operands_1_0_include_files",
     ":core_and_operands_1_1_include_files",
+    ":core_and_operands_1_2_include_files",
     ":glsl_1_0_include_file",
-    ":opencl_1_0_include_file",
+    # TODO: why did this work before?
+    #":opencl_1_0_include_file",
+    ":extension_enum_include_file",
   ]
 }
 
@@ -76,11 +79,14 @@ action("glsl_1_0_include_file") {
   script = "utils/generate_grammar_tables.py"
   spirv_core_grammar =
       "external/spirv-headers/include/spirv/1.0/spirv.core.grammar.json"
+  # TODO reuse across multiple actions
+  debug_info_grammar = "source/extinst.debuginfo.grammar.json"
   glsl_grammar = "external/spirv-headers/include/spirv/1.0/extinst.glsl.std.450.grammar.json"
   output_file = "$target_gen_dir/glsl.std.450.insts-1.0.inc"
 
   args = [
     "--spirv-core-grammar=" + rebase_path(spirv_core_grammar, root_build_dir),
+    "--extinst-debuginfo-grammar=" + rebase_path(debug_info_grammar, root_build_dir),
     "--extinst-glsl-grammar=" + rebase_path(glsl_grammar, root_build_dir),
     "--glsl-insts-output=" + rebase_path(output_file, root_build_dir),
   ]
@@ -97,11 +103,14 @@ action("core_and_operands_1_0_include_files") {
   script = "utils/generate_grammar_tables.py"
   spirv_core_grammar =
       "external/spirv-headers/include/spirv/1.0/spirv.core.grammar.json"
+  # TODO reuse across multiple actions
+  debug_info_grammar = "source/extinst.debuginfo.grammar.json"
   core_insts_output_file = "$target_gen_dir/core.insts-1.0.inc"
   operand_kinds_output_file = "$target_gen_dir/operand.kinds-1.0.inc"
 
   args = [
     "--spirv-core-grammar=" + rebase_path(spirv_core_grammar, root_build_dir),
+    "--extinst-debuginfo-grammar=" + rebase_path(debug_info_grammar, root_build_dir),
     "--core-insts-output=" +
         rebase_path(core_insts_output_file, root_build_dir),
     "--operand-kinds-output=" +
@@ -120,11 +129,14 @@ action("core_and_operands_1_1_include_files") {
   script = "utils/generate_grammar_tables.py"
   spirv_core_grammar =
       "external/spirv-headers/include/spirv/1.1/spirv.core.grammar.json"
+  # TODO reuse across multiple actions
+  debug_info_grammar = "source/extinst.debuginfo.grammar.json"
   core_insts_output_file = "$target_gen_dir/core.insts-1.1.inc"
   operand_kinds_output_file = "$target_gen_dir/operand.kinds-1.1.inc"
 
   args = [
     "--spirv-core-grammar=" + rebase_path(spirv_core_grammar, root_build_dir),
+    "--extinst-debuginfo-grammar=" + rebase_path(debug_info_grammar, root_build_dir),
     "--core-insts-output=" +
         rebase_path(core_insts_output_file, root_build_dir),
     "--operand-kinds-output=" +
@@ -136,6 +148,60 @@ action("core_and_operands_1_1_include_files") {
   outputs = [
     core_insts_output_file,
     operand_kinds_output_file,
+  ]
+}
+
+action("core_and_operands_1_2_include_files") {
+  script = "utils/generate_grammar_tables.py"
+  spirv_core_grammar =
+      "external/spirv-headers/include/spirv/1.2/spirv.core.grammar.json"
+  # TODO reuse across multiple actions
+  debug_info_grammar = "source/extinst.debuginfo.grammar.json"
+  core_insts_output_file = "$target_gen_dir/core.insts-1.2.inc"
+  operand_kinds_output_file = "$target_gen_dir/operand.kinds-1.2.inc"
+
+  args = [
+    "--spirv-core-grammar=" + rebase_path(spirv_core_grammar, root_build_dir),
+    "--extinst-debuginfo-grammar=" + rebase_path(debug_info_grammar, root_build_dir),
+    "--core-insts-output=" +
+        rebase_path(core_insts_output_file, root_build_dir),
+    "--operand-kinds-output=" +
+        rebase_path(operand_kinds_output_file, root_build_dir),
+  ]
+  sources = [
+    spirv_core_grammar,
+  ]
+  outputs = [
+    core_insts_output_file,
+    operand_kinds_output_file,
+  ]
+}
+
+action("extension_enum_include_file") {
+  script = "utils/generate_grammar_tables.py"
+  # TODO: this must be kept up-to-date
+  spirv_core_latest_grammar =
+      "external/spirv-headers/include/spirv/1.2/spirv.core.grammar.json"
+  # TODO reuse across multiple actions
+  debug_info_grammar = "source/extinst.debuginfo.grammar.json"
+  extension_enum_output_file = "$target_gen_dir/extension_enum.inc"
+  enum_string_mapping_output_file = "$target_gen_dir/enum_string_mapping.inc"
+
+  args = [
+    "--spirv-core-grammar=" + rebase_path(spirv_core_latest_grammar, root_build_dir),
+    "--extinst-debuginfo-grammar=" + rebase_path(debug_info_grammar, root_build_dir),
+    "--extension-enum-output=" +
+        rebase_path(extension_enum_output_file, root_build_dir),
+    "--enum-string-mapping-output=" +
+        rebase_path(enum_string_mapping_output_file, root_build_dir),
+  ]
+  sources = [
+    spirv_core_latest_grammar,
+    debug_info_grammar,
+  ]
+  outputs = [
+    extension_enum_output_file,
+    enum_string_mapping_output_file,
   ]
 }
 
