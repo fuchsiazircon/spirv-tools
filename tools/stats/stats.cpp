@@ -14,24 +14,17 @@
 
 #include <cassert>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 #include <unordered_map>
+#include <vector>
 
-#include "source/spirv_stats.h"
-#include "source/table.h"
 #include "spirv-tools/libspirv.h"
-#include "stats_analyzer.h"
 #include "tools/io.h"
-
-using libspirv::SpirvStats;
+#include "tools/stats/spirv_stats.h"
+#include "tools/stats/stats_analyzer.h"
 
 namespace {
-
-struct ScopedContext {
-  ScopedContext(spv_target_env env) : context(spvContextCreate(env)) {}
-  ~ScopedContext() { spvContextDestroy(context); }
-  spv_context context;
-};
 
 void PrintUsage(char* argv0) {
   printf(
@@ -43,8 +36,11 @@ TIP: In order to collect statistics from all .spv files under current dir use
 find . -name "*.spv" -print0 | xargs -0 -s 2000000 %s
 
 Options:
-  -h, --help                       Print this help.
-  -v, --verbose                    Print additional info to stderr.
+  -h, --help
+                   Print this help.
+
+  -v, --verbose
+                   Print additional info to stderr.
 )",
       argv0, argv0, argv0);
 }
@@ -56,8 +52,7 @@ void DiagnosticsMessageHandler(spv_message_level_t level, const char*,
     case SPV_MSG_FATAL:
     case SPV_MSG_INTERNAL_ERROR:
     case SPV_MSG_ERROR:
-      std::cerr << "error: " << position.index << ": " << message
-                << std::endl;
+      std::cerr << "error: " << position.index << ": " << message << std::endl;
       break;
     case SPV_MSG_WARNING:
       std::cout << "warning: " << position.index << ": " << message
@@ -77,9 +72,11 @@ int main(int argc, char** argv) {
   bool continue_processing = true;
   int return_code = 0;
 
+  bool expect_output_path = false;
   bool verbose = false;
 
   std::vector<const char*> paths;
+  const char* output_path = nullptr;
 
   for (int argi = 1; continue_processing && argi < argc; ++argi) {
     const char* cur_arg = argv[argi];
@@ -88,15 +85,24 @@ int main(int argc, char** argv) {
         PrintUsage(argv[0]);
         continue_processing = false;
         return_code = 0;
-      } else if (0 == strcmp(cur_arg, "--verbose") || 0 == strcmp(cur_arg, "-v")) {
+      } else if (0 == strcmp(cur_arg, "--verbose") ||
+                 0 == strcmp(cur_arg, "-v")) {
         verbose = true;
+      } else if (0 == strcmp(cur_arg, "--output") ||
+                 0 == strcmp(cur_arg, "-o")) {
+        expect_output_path = true;
       } else {
         PrintUsage(argv[0]);
         continue_processing = false;
         return_code = 1;
       }
     } else {
-      paths.push_back(cur_arg);
+      if (expect_output_path) {
+        output_path = cur_arg;
+        expect_output_path = false;
+      } else {
+        paths.push_back(cur_arg);
+      }
     }
   }
 
@@ -107,10 +113,10 @@ int main(int argc, char** argv) {
 
   std::cerr << "Processing " << paths.size() << " files..." << std::endl;
 
-  ScopedContext ctx(SPV_ENV_UNIVERSAL_1_1);
-  SetContextMessageConsumer(ctx.context, DiagnosticsMessageHandler);
+  spvtools::Context ctx(SPV_ENV_UNIVERSAL_1_1);
+  ctx.SetMessageConsumer(DiagnosticsMessageHandler);
 
-  libspirv::SpirvStats stats;
+  spvtools::stats::SpirvStats stats;
   stats.opcode_markov_hist.resize(1);
 
   for (size_t index = 0; index < paths.size(); ++index) {
@@ -124,17 +130,26 @@ int main(int argc, char** argv) {
     std::vector<uint32_t> contents;
     if (!ReadFile<uint32_t>(path, "rb", &contents)) return 1;
 
-    if (SPV_SUCCESS != libspirv::AggregateStats(
-        *ctx.context, contents.data(), contents.size(), nullptr, &stats)) {
+    if (SPV_SUCCESS !=
+        spvtools::stats::AggregateStats(ctx.CContext(), contents.data(),
+                                        contents.size(), nullptr, &stats)) {
       std::cerr << "error: Failed to aggregate stats for " << path << std::endl;
       return 1;
     }
   }
 
-  StatsAnalyzer analyzer(stats);
+  spvtools::stats::StatsAnalyzer analyzer(stats);
 
-  std::ostream& out = std::cout;
+  std::ofstream fout;
+  if (output_path) {
+    fout.open(output_path);
+    if (!fout.is_open()) {
+      std::cerr << "error: Failed to open " << output_path << std::endl;
+      return 1;
+    }
+  }
 
+  std::ostream& out = fout.is_open() ? fout : std::cout;
   out << std::endl;
   analyzer.WriteVersion(out);
   analyzer.WriteGenerator(out);
