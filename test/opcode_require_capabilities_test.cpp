@@ -12,13 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "unit_spirv.h"
+#include "test/unit_spirv.h"
 
-#include "enum_set.h"
+#include "source/enum_set.h"
 
+namespace spvtools {
 namespace {
 
-using libspirv::CapabilitySet;
 using spvtest::ElementsIn;
 
 // Capabilities required by an Opcode.
@@ -31,14 +31,15 @@ using OpcodeTableCapabilitiesTest =
     ::testing::TestWithParam<ExpectedOpCodeCapabilities>;
 
 TEST_P(OpcodeTableCapabilitiesTest, TableEntryMatchesExpectedCapabilities) {
+  auto env = SPV_ENV_UNIVERSAL_1_1;
   spv_opcode_table opcodeTable;
-  ASSERT_EQ(SPV_SUCCESS,
-            spvOpcodeTableGet(&opcodeTable, SPV_ENV_UNIVERSAL_1_1));
+  ASSERT_EQ(SPV_SUCCESS, spvOpcodeTableGet(&opcodeTable, env));
   spv_opcode_desc entry;
-  ASSERT_EQ(SPV_SUCCESS,
-            spvOpcodeTableValueLookup(opcodeTable, GetParam().opcode, &entry));
-  EXPECT_EQ(ElementsIn(GetParam().capabilities),
-            ElementsIn(entry->capabilities));
+  ASSERT_EQ(SPV_SUCCESS, spvOpcodeTableValueLookup(env, opcodeTable,
+                                                   GetParam().opcode, &entry));
+  EXPECT_EQ(
+      ElementsIn(GetParam().capabilities),
+      ElementsIn(CapabilitySet(entry->numCapabilities, entry->capabilities)));
 }
 
 INSTANTIATE_TEST_CASE_P(
@@ -73,4 +74,5 @@ INSTANTIATE_TEST_CASE_P(
             SpvOpGetKernelMaxNumSubgroups,
             CapabilitySet{SpvCapabilitySubgroupDispatch}}), );
 
-}  // anonymous namespace
+}  // namespace
+}  // namespace spvtools
