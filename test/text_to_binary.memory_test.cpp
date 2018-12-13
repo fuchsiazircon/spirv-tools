@@ -15,13 +15,15 @@
 // Assembler tests for instructions in the "Memory Instructions" section of
 // the SPIR-V spec.
 
-#include "unit_spirv.h"
-
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include "gmock/gmock.h"
-#include "test_fixture.h"
+#include "test/test_fixture.h"
+#include "test/unit_spirv.h"
 
+namespace spvtools {
 namespace {
 
 using spvtest::EnumCase;
@@ -50,7 +52,7 @@ INSTANTIATE_TEST_CASE_P(
         {SpvMemoryAccessVolatileMask, "Volatile", {}},
         {SpvMemoryAccessAlignedMask, "Aligned", {16}},
         {SpvMemoryAccessNontemporalMask, "Nontemporal", {}},
-    }),);
+    }), );
 
 TEST_F(TextToBinaryTest, CombinedMemoryAccessMask) {
   const std::string input = "OpStore %ptr %value Volatile|Aligned 16";
@@ -105,4 +107,5 @@ INSTANTIATE_TEST_CASE_P(
 // TODO(dneto): OpArrayLength
 // TODO(dneto): OpGenercPtrMemSemantics
 
-}  // anonymous namespace
+}  // namespace
+}  // namespace spvtools
