@@ -12,16 +12,20 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef LIBSPIRV_TOOLS_STATS_STATS_ANALYZER_H_
-#define LIBSPIRV_TOOLS_STATS_STATS_ANALYZER_H_
+#ifndef TOOLS_STATS_STATS_ANALYZER_H_
+#define TOOLS_STATS_STATS_ANALYZER_H_
 
+#include <string>
 #include <unordered_map>
 
-#include "source/spirv_stats.h"
+#include "tools/stats/spirv_stats.h"
+
+namespace spvtools {
+namespace stats {
 
 class StatsAnalyzer {
  public:
-  explicit StatsAnalyzer(const libspirv::SpirvStats& stats);
+  explicit StatsAnalyzer(const SpirvStats& stats);
 
   // Writes respective histograms to |out|.
   void WriteVersion(std::ostream& out);
@@ -37,7 +41,7 @@ class StatsAnalyzer {
   void WriteOpcodeMarkov(std::ostream& out);
 
  private:
-  const libspirv::SpirvStats& stats_;
+  const SpirvStats& stats_;
 
   uint32_t num_modules_;
 
@@ -48,5 +52,7 @@ class StatsAnalyzer {
   std::unordered_map<uint32_t, double> opcode_freq_;
 };
 
+}  // namespace stats
+}  // namespace spvtools
 
-#endif  // LIBSPIRV_TOOLS_STATS_STATS_ANALYZER_H_
+#endif  // TOOLS_STATS_STATS_ANALYZER_H_
