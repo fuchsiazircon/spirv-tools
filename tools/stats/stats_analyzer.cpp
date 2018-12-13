@@ -12,26 +12,40 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "stats_analyzer.h"
+#include "tools/stats/stats_analyzer.h"
 
 #include <algorithm>
+#include <cassert>
+#include <cstring>
 #include <iostream>
+#include <map>
 #include <sstream>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
 #include <vector>
 
+#include "source/comp/markv_model.h"
 #include "source/enum_string_mapping.h"
+#include "source/latest_version_spirv_header.h"
 #include "source/opcode.h"
+#include "source/operand.h"
 #include "source/spirv_constant.h"
-#include "spirv/1.1/spirv.h"
 
-using libspirv::SpirvStats;
-
+namespace spvtools {
+namespace stats {
 namespace {
+
+// Signals that the value is not in the coding scheme and a fallback method
+// needs to be used.
+const uint64_t kMarkvNoneOfTheAbove =
+    comp::MarkvModel::GetMarkvNoneOfTheAbove();
 
 std::string GetVersionString(uint32_t word) {
   std::stringstream ss;
-  ss << "Version " << SPV_SPIRV_VERSION_MAJOR_PART(word)
-     << "." << SPV_SPIRV_VERSION_MINOR_PART(word);
+  ss << "Version " << SPV_SPIRV_VERSION_MAJOR_PART(word) << "."
+     << SPV_SPIRV_VERSION_MINOR_PART(word);
   return ss.str();
 }
 
@@ -44,7 +58,7 @@ std::string GetOpcodeString(uint32_t word) {
 }
 
 std::string GetCapabilityString(uint32_t word) {
-  return libspirv::CapabilityToString(static_cast<SpvCapability>(word));
+  return CapabilityToString(static_cast<SpvCapability>(word));
 }
 
 template <class T>
@@ -84,7 +98,7 @@ std::unordered_map<Key, double> GetPrevalence(
 // |label_from_key| is used to convert |Key| to label.
 template <class Key>
 void WriteFreq(std::ostream& out, const std::unordered_map<Key, double>& freq,
-               std::string (*label_from_key)(Key), double threshold = 0.001) {
+               std::string (*label_from_key)(Key)) {
   std::vector<std::pair<Key, double>> sorted_freq(freq.begin(), freq.end());
   std::sort(sorted_freq.begin(), sorted_freq.end(),
             [](const std::pair<Key, double>& left,
@@ -93,30 +107,9 @@ void WriteFreq(std::ostream& out, const std::unordered_map<Key, double>& freq,
             });
 
   for (const auto& pair : sorted_freq) {
-    if (pair.second < threshold)
-      break;
-    out << label_from_key(pair.first) << " " << pair.second * 100.0
-        << "%" << std::endl;
-  }
-}
-
-// Writes |hist| to |out| sorted by count in the following format:
-// LABEL3 100
-// LABEL1 50
-// LABEL2 10
-// |label_from_key| is used to convert |Key| to label.
-template <class Key>
-void WriteHist(std::ostream& out, const std::unordered_map<Key, uint32_t>& hist,
-               std::string (*label_from_key)(Key)) {
-  std::vector<std::pair<Key, uint32_t>> sorted_hist(hist.begin(), hist.end());
-  std::sort(sorted_hist.begin(), sorted_hist.end(),
-            [](const std::pair<Key, uint32_t>& left,
-               const std::pair<Key, uint32_t>& right) {
-              return left.second > right.second;
-            });
-
-  for (const auto& pair : sorted_hist) {
-    out << label_from_key(pair.first) << " " << pair.second << std::endl;
+    if (pair.second < 0.001) break;
+    out << label_from_key(pair.first) << " " << pair.second * 100.0 << "%"
+        << std::endl;
   }
 }
 
@@ -185,8 +178,7 @@ void StatsAnalyzer::WriteConstantLiterals(std::ostream& out) {
 }
 
 void StatsAnalyzer::WriteOpcodeMarkov(std::ostream& out) {
-  if (stats_.opcode_markov_hist.empty())
-    return;
+  if (stats_.opcode_markov_hist.empty()) return;
 
   const std::unordered_map<uint32_t, std::unordered_map<uint32_t, uint32_t>>&
       cue_to_hist = stats_.opcode_markov_hist[0];
@@ -194,18 +186,17 @@ void StatsAnalyzer::WriteOpcodeMarkov(std::ostream& out) {
   // Sort by prevalence of the opcodes in opcode_freq_ (descending).
   std::vector<std::pair<uint32_t, std::unordered_map<uint32_t, uint32_t>>>
       sorted_cue_to_hist(cue_to_hist.begin(), cue_to_hist.end());
-  std::sort(sorted_cue_to_hist.begin(), sorted_cue_to_hist.end(),
-            [this](
-                const std::pair<uint32_t,
-                std::unordered_map<uint32_t, uint32_t>>& left,
-                const std::pair<uint32_t,
-                std::unordered_map<uint32_t, uint32_t>>& right) {
-              const double lf = opcode_freq_[left.first];
-              const double rf = opcode_freq_[right.first];
-              if (lf == rf)
-                return right.first > left.first;
-              return lf > rf;
-            });
+  std::sort(
+      sorted_cue_to_hist.begin(), sorted_cue_to_hist.end(),
+      [this](const std::pair<uint32_t, std::unordered_map<uint32_t, uint32_t>>&
+                 left,
+             const std::pair<uint32_t, std::unordered_map<uint32_t, uint32_t>>&
+                 right) {
+        const double lf = opcode_freq_[left.first];
+        const double rf = opcode_freq_[right.first];
+        if (lf == rf) return right.first > left.first;
+        return lf > rf;
+      });
 
   for (const auto& kv : sorted_cue_to_hist) {
     const uint32_t cue = kv.first;
@@ -219,8 +210,8 @@ void StatsAnalyzer::WriteOpcodeMarkov(std::ostream& out) {
       total += pair.second;
     }
 
-    std::vector<std::pair<uint32_t, uint32_t>>
-        sorted_hist(hist.begin(), hist.end());
+    std::vector<std::pair<uint32_t, uint32_t>> sorted_hist(hist.begin(),
+                                                           hist.end());
     std::sort(sorted_hist.begin(), sorted_hist.end(),
               [](const std::pair<uint32_t, uint32_t>& left,
                  const std::pair<uint32_t, uint32_t>& right) {
@@ -239,3 +230,6 @@ void StatsAnalyzer::WriteOpcodeMarkov(std::ostream& out) {
     }
   }
 }
+
+}  // namespace stats
+}  // namespace spvtools
