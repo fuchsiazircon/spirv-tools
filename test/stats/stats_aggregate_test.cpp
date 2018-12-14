@@ -15,14 +15,16 @@
 // Tests for unique type declaration rules validator.
 
 #include <string>
+#include <unordered_map>
 
-#include "source/spirv_stats.h"
-#include "test_fixture.h"
-#include "unit_spirv.h"
+#include "test/test_fixture.h"
+#include "test/unit_spirv.h"
+#include "tools/stats/spirv_stats.h"
 
+namespace spvtools {
+namespace stats {
 namespace {
 
-using libspirv::SpirvStats;
 using spvtest::ScopedContext;
 
 void DiagnosticsMessageHandler(spv_message_level_t level, const char*,
@@ -32,8 +34,7 @@ void DiagnosticsMessageHandler(spv_message_level_t level, const char*,
     case SPV_MSG_FATAL:
     case SPV_MSG_INTERNAL_ERROR:
     case SPV_MSG_ERROR:
-      std::cerr << "error: " << position.index << ": " << message
-                << std::endl;
+      std::cerr << "error: " << position.index << ": " << message << std::endl;
       break;
     case SPV_MSG_WARNING:
       std::cout << "warning: " << position.index << ": " << message
@@ -47,16 +48,16 @@ void DiagnosticsMessageHandler(spv_message_level_t level, const char*,
   }
 }
 
-// Calls libspirv::AggregateStats for binary compiled from |code|.
+// Calls AggregateStats for binary compiled from |code|.
 void CompileAndAggregateStats(const std::string& code, SpirvStats* stats,
-                    spv_target_env env = SPV_ENV_UNIVERSAL_1_1) {
-  ScopedContext ctx(env);
-  SetContextMessageConsumer(ctx.context, DiagnosticsMessageHandler);
+                              spv_target_env env = SPV_ENV_UNIVERSAL_1_1) {
+  spvtools::Context ctx(env);
+  ctx.SetMessageConsumer(DiagnosticsMessageHandler);
   spv_binary binary;
-  ASSERT_EQ(SPV_SUCCESS, spvTextToBinary(
-      ctx.context, code.c_str(), code.size(), &binary, nullptr));
+  ASSERT_EQ(SPV_SUCCESS, spvTextToBinary(ctx.CContext(), code.c_str(),
+                                         code.size(), &binary, nullptr));
 
-  ASSERT_EQ(SPV_SUCCESS, AggregateStats(*ctx.context, binary->code,
+  ASSERT_EQ(SPV_SUCCESS, AggregateStats(ctx.CContext(), binary->code,
                                         binary->wordCount, nullptr, stats));
   spvBinaryDestroy(binary);
 }
@@ -191,8 +192,8 @@ OpCapability Linkage
 OpMemoryModel Logical GLSL450
 )";
 
-  const uint32_t kGeneratorKhronosAssembler =
-      SPV_GENERATOR_KHRONOS_ASSEMBLER << 16;
+  const uint32_t kGeneratorKhronosAssembler = SPV_GENERATOR_KHRONOS_ASSEMBLER
+                                              << 16;
 
   SpirvStats stats;
 
@@ -287,15 +288,15 @@ OpMemoryModel Physical32 OpenCL
   EXPECT_EQ(1u, stats.opcode_markov_hist[0].at(SpvOpExtension).size());
   EXPECT_EQ(
       1u, stats.opcode_markov_hist[0].at(SpvOpCapability).at(SpvOpCapability));
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[0].at(SpvOpCapability).at(SpvOpExtension));
+  EXPECT_EQ(1u,
+            stats.opcode_markov_hist[0].at(SpvOpCapability).at(SpvOpExtension));
   EXPECT_EQ(
       1u, stats.opcode_markov_hist[0].at(SpvOpExtension).at(SpvOpMemoryModel));
 
   EXPECT_EQ(1u, stats.opcode_markov_hist[1].size());
   EXPECT_EQ(2u, stats.opcode_markov_hist[1].at(SpvOpCapability).size());
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[1].at(SpvOpCapability).at(SpvOpExtension));
+  EXPECT_EQ(1u,
+            stats.opcode_markov_hist[1].at(SpvOpCapability).at(SpvOpExtension));
   EXPECT_EQ(
       1u, stats.opcode_markov_hist[1].at(SpvOpCapability).at(SpvOpMemoryModel));
 
@@ -308,18 +309,17 @@ OpMemoryModel Physical32 OpenCL
   EXPECT_EQ(2u, stats.opcode_markov_hist[0].at(SpvOpTypeInt).size());
   EXPECT_EQ(
       4u, stats.opcode_markov_hist[0].at(SpvOpCapability).at(SpvOpCapability));
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[0].at(SpvOpCapability).at(SpvOpExtension));
+  EXPECT_EQ(1u,
+            stats.opcode_markov_hist[0].at(SpvOpCapability).at(SpvOpExtension));
   EXPECT_EQ(
       1u, stats.opcode_markov_hist[0].at(SpvOpCapability).at(SpvOpMemoryModel));
   EXPECT_EQ(
       1u, stats.opcode_markov_hist[0].at(SpvOpExtension).at(SpvOpMemoryModel));
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[0].at(SpvOpMemoryModel).at(SpvOpTypeInt));
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[0].at(SpvOpTypeInt).at(SpvOpTypeInt));
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[0].at(SpvOpTypeInt).at(SpvOpTypeFloat));
+  EXPECT_EQ(1u,
+            stats.opcode_markov_hist[0].at(SpvOpMemoryModel).at(SpvOpTypeInt));
+  EXPECT_EQ(1u, stats.opcode_markov_hist[0].at(SpvOpTypeInt).at(SpvOpTypeInt));
+  EXPECT_EQ(1u,
+            stats.opcode_markov_hist[0].at(SpvOpTypeInt).at(SpvOpTypeFloat));
 
   EXPECT_EQ(3u, stats.opcode_markov_hist[1].size());
   EXPECT_EQ(4u, stats.opcode_markov_hist[1].at(SpvOpCapability).size());
@@ -327,16 +327,16 @@ OpMemoryModel Physical32 OpenCL
   EXPECT_EQ(1u, stats.opcode_markov_hist[1].at(SpvOpTypeInt).size());
   EXPECT_EQ(
       2u, stats.opcode_markov_hist[1].at(SpvOpCapability).at(SpvOpCapability));
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[1].at(SpvOpCapability).at(SpvOpExtension));
+  EXPECT_EQ(1u,
+            stats.opcode_markov_hist[1].at(SpvOpCapability).at(SpvOpExtension));
   EXPECT_EQ(
       2u, stats.opcode_markov_hist[1].at(SpvOpCapability).at(SpvOpMemoryModel));
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[1].at(SpvOpCapability).at(SpvOpTypeInt));
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[1].at(SpvOpMemoryModel).at(SpvOpTypeInt));
-  EXPECT_EQ(
-      1u, stats.opcode_markov_hist[1].at(SpvOpTypeInt).at(SpvOpTypeFloat));
+  EXPECT_EQ(1u,
+            stats.opcode_markov_hist[1].at(SpvOpCapability).at(SpvOpTypeInt));
+  EXPECT_EQ(1u,
+            stats.opcode_markov_hist[1].at(SpvOpMemoryModel).at(SpvOpTypeInt));
+  EXPECT_EQ(1u,
+            stats.opcode_markov_hist[1].at(SpvOpTypeInt).at(SpvOpTypeFloat));
 }
 
 TEST(AggregateStats, ConstantLiteralsHistogram) {
@@ -434,3 +434,5 @@ OpMemoryModel Logical GLSL450
 }
 
 }  // namespace
+}  // namespace stats
+}  // namespace spvtools
