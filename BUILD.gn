@@ -305,6 +305,7 @@ foreach(table_def, spvtools_vendor_tables) {
 
 config("spvtools_public_config") {
   include_dirs = [ "include" ]
+  configs = [ "//build/config:Wno-conversion" ]
 }
 
 config("spvtools_internal_config") {
