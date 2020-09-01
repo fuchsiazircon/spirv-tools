@@ -23,6 +23,7 @@ config("spirv_warnings") {
   visibility = [ ":*" ]
   cflags_cc = [
     "-Wno-delete-non-virtual-dtor",
+    "-Wno-conversion",
   ]
 }
 
