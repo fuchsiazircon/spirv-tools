@@ -1,4 +1,8 @@
+<<<<<<< HEAD   (ae6a1e Fix UWP build (#4235))
 .clang_complete
+=======
+/build/*
+>>>>>>> BRANCH (6b7f26 [owners] Add OWNERs files to spirv-tools)
 .ycm_extra_conf.py*
 *.pyc
 compile_commands.json
