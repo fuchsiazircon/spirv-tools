@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0a7e8660_b1525da0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 44716
+      },
+      "writtenOn": "2021-06-10T23:17:08Z",
+      "side": 1,
+      "message": "Now that this repository has its OWNERS file, we\u0027ll need to merge it with upstream main branch every time when we update the Vulkan ecosystem.\n\nI\u0027ve also proposed changes to the \"Updating Vulkan Ecosystem Repos\" doc, please take a look.",
+      "revId": "c4870457761d58bf409325720237dfc9cad6a924",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
