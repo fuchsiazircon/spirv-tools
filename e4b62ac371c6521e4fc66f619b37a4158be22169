@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bc1f8b78_8cd4dff8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 44716
+      },
+      "writtenOn": "2021-06-11T16:30:58Z",
+      "side": 1,
+      "message": "Fixed the OWNERS list per comments in fxrev.dev/541804. Please take a look.",
+      "revId": "e4b62ac371c6521e4fc66f619b37a4158be22169",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
