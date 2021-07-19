@@ -247,6 +247,11 @@ action("spvtools_build_version") {
   src_dir = "."
   inc_file = "${target_gen_dir}/build-version.inc"
 
+  inputs = [
+    "CHANGES",
+    ".git/HEAD",
+  ]
+
   outputs = [ inc_file ]
   args = [
     rebase_path(src_dir, root_build_dir),
