@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "98340bd9_55c4350a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 44716
+      },
+      "writtenOn": "2022-01-15T00:35:30Z",
+      "side": 1,
+      "message": "Could we upstream this change to https://github.com/KhronosGroup/spirv-tools ?",
+      "revId": "0205523cf51fcda8bf28d72a69cfd424e7b72b5b",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
