@@ -252,6 +252,8 @@ action("spvtools_build_version") {
     "CHANGES",
     ".git/HEAD",
   ]
+  # The above makes it safe to ignore other .git/* accesses.
+  hermetic_action_ignored_prefixes = [ ".git/" ]
 
   outputs = [ inc_file ]
   args = [
