@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "be944930_ec469405",
+        "filename": "BUILD.gn",
+        "patchSetId": 2
+      },
+      "lineNbr": 358,
+      "author": {
+        "id": 18051
+      },
+      "writtenOn": "2022-03-01T23:26:06Z",
+      "side": 1,
+      "message": "Could you add a TODO(fxbug.dev/94669) here?",
+      "revId": "dafce41515d5742c72a53545d477bab81c1924e6",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
