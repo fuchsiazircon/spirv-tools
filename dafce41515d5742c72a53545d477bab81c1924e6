@@ -34,6 +34,24 @@
       "parentUuid": "be944930_ec469405",
       "revId": "dafce41515d5742c72a53545d477bab81c1924e6",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d6d83532_caaae49c",
+        "filename": "BUILD.gn",
+        "patchSetId": 2
+      },
+      "lineNbr": 358,
+      "author": {
+        "id": 44716
+      },
+      "writtenOn": "2022-03-01T23:36:37Z",
+      "side": 1,
+      "message": "Could we also upstream the change to https://github.com/KhronosGroup/SPIRV-Tools/pulls ?",
+      "parentUuid": "b47e486c_de60c872",
+      "revId": "dafce41515d5742c72a53545d477bab81c1924e6",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
