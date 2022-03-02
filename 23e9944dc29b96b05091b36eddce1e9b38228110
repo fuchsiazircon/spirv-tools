@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d381095a_a3ffff4f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 62324
+      },
+      "writtenOn": "2022-03-02T23:12:51Z",
+      "side": 1,
+      "message": "PTAL; PRs for upstream are on the way.",
+      "revId": "23e9944dc29b96b05091b36eddce1e9b38228110",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
