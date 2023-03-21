@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import("//build/checkout.gni")
 import("//build_overrides/build.gni")
 import("//build_overrides/spirv_tools.gni")
 if (build_with_chromium) {
@@ -253,6 +254,19 @@ action("spvtools_generators_inc") {
   ]
 }
 
+# When submodules are enabled, .git changes location.
+if (submodules) {
+  git_link_path_list =
+    read_file(".git", "list lines")
+  git_link_path = git_link_path_list[0]
+  relative_git_dir_split = string_split(git_link_path)
+  relative_git_dir = relative_git_dir_split[1]
+  git_head =
+    "${relative_git_dir}/HEAD"
+} else {
+  git_head = ".git/HEAD"
+}
+
 action("spvtools_build_version") {
   script = "utils/update_build_version.py"
 
@@ -261,7 +275,7 @@ action("spvtools_build_version") {
 
   inputs = [
     "CHANGES",
-    ".git/HEAD",
+    git_head,
   ]
 
   outputs = [ inc_file ]
