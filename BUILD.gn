@@ -419,8 +419,8 @@ static_library("spvtools") {
     ":spvtools_opencl_tables_opencl1-0",
   ]
   foreach(table_def, spvtools_vendor_tables) {
-    target_name = table_def[0]
-    deps += [ ":spvtools_vendor_tables_$target_name" ]
+    _target_def_name = table_def[0]
+    deps += [ ":spvtools_vendor_tables_${_target_def_name}" ]
   }
 
   sources = [
