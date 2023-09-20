@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "356f019f_063f0101",
+        "filename": "BUILD.gn",
+        "patchSetId": 1
+      },
+      "lineNbr": 423,
+      "author": {
+        "id": 31627
+      },
+      "writtenOn": "2023-09-20T19:12:18Z",
+      "side": 1,
+      "message": "nit: I have been trying to use the `${var_name}` syntax more, especially with vars with underscores and the like, because it makes them easier to visually parse.",
+      "range": {
+        "startLine": 423,
+        "startChar": 39,
+        "endLine": 423,
+        "endChar": 56
+      },
+      "revId": "cb4873a10b2ba5e6112c4c29d4f7804f0eac4ff3",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
