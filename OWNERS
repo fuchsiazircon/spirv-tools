@@ -1,5 +1,2 @@
-cstout@google.com
-jbauman@google.com
-jjosh@google.com
-liyl@google.com
-rosasco@google.com
+include /src/graphics/OWNERS
+include /src/lib/vulkan/OWNERS
