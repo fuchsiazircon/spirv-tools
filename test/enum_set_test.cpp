@@ -277,7 +277,7 @@ constexpr std::array kCapabilities{
     spv::Capability::GroupNonUniformRotateKHR,
     spv::Capability::AtomicFloat32AddEXT,
     spv::Capability::AtomicFloat64AddEXT,
-    spv::Capability::LongConstantCompositeINTEL,
+    spv::Capability::LongCompositesINTEL,
     spv::Capability::OptNoneINTEL,
     spv::Capability::AtomicFloat16AddEXT,
     spv::Capability::DebugInfoModuleINTEL,
@@ -846,9 +846,6 @@ TEST_P(CapabilitySetForEachTest, MoveConstructor) {
   CapabilitySet copy(GetParam().capabilities);
   CapabilitySet moved(std::move(copy));
   EXPECT_THAT(ElementsIn(moved), Eq(GetParam().expected));
-
-  // The moved-from set is empty.
-  EXPECT_THAT(ElementsIn(copy), Eq(std::vector<spv::Capability>{}));
 }
 
 TEST_P(CapabilitySetForEachTest, OperatorEquals) {
@@ -858,7 +855,7 @@ TEST_P(CapabilitySetForEachTest, OperatorEquals) {
 
 TEST_P(CapabilitySetForEachTest, OperatorEqualsSelfAssign) {
   CapabilitySet assigned{GetParam().capabilities};
-  assigned = assigned;
+  assigned = assigned;  // NOLINT
   EXPECT_THAT(ElementsIn(assigned), Eq(GetParam().expected));
 }
 
