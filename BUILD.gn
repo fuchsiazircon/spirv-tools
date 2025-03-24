@@ -377,6 +377,7 @@ config("spvtools_internal_config") {
       "-Wno-unreachable-code-return",
       "-Wno-unused-but-set-variable",
       "-Wno-deprecated-copy",
+      "-Wno-implicit-int-conversion",
     ]
   } else if (!is_win) {
     # Work around a false-positive on a Skia GCC 10 builder.
