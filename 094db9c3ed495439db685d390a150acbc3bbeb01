@@ -16,6 +16,23 @@
       "message": "PTAL. Not totally sure I\u0027m making this CL in the right place, but new versions of clang will fail to build Fuchsia w/o supressing this warning.",
       "revId": "094db9c3ed495439db685d390a150acbc3bbeb01",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d04b9a64_ad1e6298",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 44716
+      },
+      "writtenOn": "2025-03-25T03:24:00Z",
+      "side": 1,
+      "message": "LGTM. Please also add the additional checks to the upstream SPIRV-Tools repository: https://github.com/KhronosGroup/SPIRV-Tools .",
+      "revId": "094db9c3ed495439db685d390a150acbc3bbeb01",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
